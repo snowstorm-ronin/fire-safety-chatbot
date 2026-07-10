@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Maharashtra Fire Safety Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-container .logo {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .login-container h1 {
+            color: #075e54;
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .login-container p {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .login-container label {
+            display: block;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            margin-top: 12px;
+        }
+
+        .login-container input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        .login-container input:focus {
+            border-color: #075e54;
+        }
+
+        /* Password row: input + icon side by side */
+        .password-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .password-row input {
+            flex: 1;
+        }
+
+        .password-row .toggle-password {
+            width: 48px;
+            min-width: 48px;
+            height: 48px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .password-row .toggle-password:hover {
+            background: #e8e8e8;
+            border-color: #075e54;
+        }
+
+        .login-container .signin-btn {
+            width: 100%;
+            padding: 14px;
+            background: #075e54;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 20px;
+        }
+
+        .login-container .signin-btn:hover {
+            background: #054d44;
+        }
+
+        .login-container .note {
+            margin-top: 15px;
+            font-size: 11px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <div class="logo">🔥</div>
+    <h1>Fire Safety Chatbot</h1>
+    <p>Maharashtra Fire Prevention & Life Safety Measures</p>
+    
+    <label for="nameInput">Name</label>
+    <input type="text" id="nameInput" placeholder="Enter your name">
+    
+    <label for="phoneInput">Phone Number</label>
+    <input type="tel" id="phoneInput" placeholder="Enter your phone number">
+    
+    <label for="passwordInput">Password</label>
+    <div class="password-row">
+        <input type="password" id="passwordInput" placeholder="Enter any password">
+        <button class="toggle-password" id="togglePassword" onclick="togglePassword()" title="Show password">👁️</button>
+    </div>
+    
+    <button class="signin-btn" onclick="login()">Sign In</button>
+    
+    <p class="note">* Any name, phone number, and password will work</p>
+</div>
+
+<script>
+    function togglePassword() {
+        const passwordInput = document.getElementById('passwordInput');
+        const toggleBtn = document.getElementById('togglePassword');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleBtn.textContent = '🙈';
+            toggleBtn.title = 'Hide password';
+        } else {
+            passwordInput.type = 'password';
+            toggleBtn.textContent = '👁️';
+            toggleBtn.title = 'Show password';
+        }
+    }
+
+    function login() {
+        const name = document.getElementById('nameInput').value.trim();
+        const phone = document.getElementById('phoneInput').value.trim();
+        const password = document.getElementById('passwordInput').value.trim();
+
+        if (name === '' || phone === '' || password === '') {
+            alert('Please fill in all fields');
+            return;
+        }
+
+        const user = {
+            name: name,
+            phone: phone,
+            time: new Date().toLocaleString()
+        };
+        localStorage.setItem('fireSafetyUser', JSON.stringify(user));
+
+        fetch('login.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'name=' + encodeURIComponent(name) + '&phone=' + encodeURIComponent(phone)
+        })
+        .then(response => response.json())
+        .then(data => {
+            window.location.href = 'index.html';
+        })
+        .catch(error => {
+            window.location.href = 'index.html';
+        });
+    }
+
+    document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') login();
+    });
+</script>
+
+</body>
+</html>

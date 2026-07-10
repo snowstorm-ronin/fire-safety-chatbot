@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maharashtra Fire Safety Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+        }
+
+        .chat-container {
+            width: 100vw;
+            height: 100vh;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        .chat-header {
+            background: #075e54;
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .chat-header .avatar {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            border-radius: 50%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .chat-header .info h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .chat-header .info span {
+            font-size: 13px;
+            color: #b9f5d8;
+        }
+
+        /* Header Buttons */
+        .header-buttons {
+            margin-left: auto;
+            display: flex;
+            gap: 8px;
+        }
+
+        .header-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .header-btn:hover {
+            background: rgba(255,255,255,0.35);
+        }
+
+        .logout-btn {
+            background: rgba(255,80,80,0.3);
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,80,80,0.6);
+        }
+
+        .chat-body {
+            flex: 1;
+            background: #e5ddd5;
+            background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAOxAAADsQBlSsOGwAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAAEOSURBVGje7ZoxCsJAEEX/rVKIlbews7GysrOysrOwfK2FjZWdjZWNhY2VhZWFlY1/3HwDQkhisrvZAfnwCGQ2s9mZ2dlNk0rvWI1TBCFNIBIxiYhA/I1IRCQiEN+IROQ3EJGICyICEYGIQEQgIhARiAhEBCICEYGIQEQgIhARiAhEBCICEYGIQEQgIhARiAhEBCICEYGIQEQgIhARiAhEBCICEYGIQEQgIhARiAhEBCICEYGIQEQgIhARiAhEBCICEYGIQEQgIhARiAhEBCICEYGIQEQgIhARiAhEBCICEYGIQEQgIhARiAhEBCICEYGIQEQgIhARiAhEBCICEYGIQEQgIhARiAhEBCICEYGIQEQgIhARiAhEBCICEYGIQEQgIhARiAhEBCICEYGIQEQgIhARiAhEBCIC4R9XgNcNwlCfAAAAAElFTkSuQmCC');
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 65%;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 15px;
+            line-height: 1.6;
+            word-wrap: break-word;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+            cursor: default;
+            user-select: text;
+        }
+
+        .message.user:hover {
+            box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        }
+
+        .message .edited-tag {
+            font-size: 10px;
+            color: #8696a0;
+            font-style: italic;
+            display: none;
+            margin-right: 4px;
+        }
+
+        .message.edited .edited-tag {
+            display: inline;
+        }
+
+        @media (max-width: 600px) {
+            .message {
+                max-width: 85%;
+                font-size: 14px;
+            }
+            .chat-header {
+                padding: 12px 16px;
+            }
+            .chat-body {
+                padding: 16px;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.bot {
+            background: #fff;
+            align-self: flex-start;
+            border-top-left-radius: 0;
+            color: #111;
+        }
+
+        .message.user {
+            background: #dcf8c6;
+            align-self: flex-end;
+            border-top-right-radius: 0;
+            color: #111;
+        }
+
+        .message .time {
+            font-size: 11px;
+            color: #999;
+            float: right;
+            margin-top: 6px;
+            margin-left: 20px;
+        }
+
+        .typing-indicator {
+            align-self: flex-start;
+            background: #fff;
+            padding: 14px 20px;
+            border-radius: 10px;
+            border-top-left-radius: 0;
+            display: none;
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #999;
+            margin: 0 3px;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+
+        .typing-indicator span:nth-child(1) { animation-delay: 0s; }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0.6); }
+            40% { transform: scale(1); }
+        }
+
+        .chat-footer {
+            background: #f0f0f0;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+            border-top: 1px solid #ddd;
+        }
+
+        .chat-footer input {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 30px;
+            outline: none;
+            font-size: 15px;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+        }
+
+        .chat-footer input:focus {
+            border-color: #075e54;
+        }
+
+        .chat-footer button {
+            width: 50px;
+            height: 50px;
+            min-width: 50px;
+            border-radius: 50%;
+            border: none;
+            background: #075e54;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .chat-footer button:hover {
+            background: #054d44;
+            transform: scale(1.05);
+        }
+
+        .chat-footer button:active {
+            transform: scale(0.95);
+        }
+
+        .context-menu {
+            position: fixed;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+            z-index: 9999;
+            min-width: 160px;
+            display: none;
+            overflow: hidden;
+            animation: menuAppear 0.15s ease;
+        }
+
+        @keyframes menuAppear {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .context-menu .menu-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.15s;
+        }
+
+        .context-menu .menu-item:hover {
+            background: #f0f2f5;
+        }
+
+        .context-menu .menu-item.delete {
+            color: #e74c3c;
+        }
+
+        .context-menu .menu-item .icon {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .message.user.editing .msg-text {
+            display: none;
+        }
+
+        .message.user .edit-input {
+            display: none;
+            width: 100%;
+            min-width: 150px;
+            border: 1px solid #075e54;
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            background: #fff;
+        }
+
+        .message.user.editing .edit-input {
+            display: block;
+        }
+
+        .message.user.editing .time,
+        .message.user.editing .edited-tag {
+            display: none;
+        }
+
+        .message.user.editing {
+            background: #fff;
+            border: 2px solid #075e54;
+        }
+
+        .edit-actions {
+            display: none;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .message.user.editing .edit-actions {
+            display: flex;
+        }
+
+        .edit-actions button {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.15s;
+        }
+
+        .edit-actions .save-btn {
+            background: #075e54;
+            color: white;
+        }
+
+        .edit-actions .save-btn:hover {
+            background: #054d44;
+        }
+
+        .edit-actions .cancel-btn {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .edit-actions .cancel-btn:hover {
+            background: #ccc;
+        }
+
+        .chat-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-body::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-body::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        .chat-body::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+
+        /* History Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 10000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            width: 90%;
+            max-width: 450px;
+            max-height: 70vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-box h2 {
+            color: #075e54;
+            margin-bottom: 5px;
+            font-size: 20px;
+        }
+
+        .modal-box .subtitle {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .modal-box table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .modal-box th {
+            background: #075e54;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            font-size: 12px;
+        }
+
+        .modal-box td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-box tr:hover td {
+            background: #f5f5f5;
+        }
+
+        .modal-close {
+            float: right;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .modal-close:hover {
+            background: #c0392b;
+        }
+
+        @media (max-width: 600px) {
+            .context-menu .menu-item {
+                padding: 14px 20px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <!-- Header -->
+    <div class="chat-header">
+        <div class="avatar">🔥</div>
+        <div class="info">
+            <h3>Maharashtra Fire Safety Awareness Bot</h3>
+            <span>Online | Based on June 2025 Amendment Rules</span>
+        </div>
+        <div class="header-buttons">
+            <button class="header-btn history-btn" onclick="showHistory()" title="Login History">📋</button>
+            <button class="header-btn logout-btn" onclick="signOut()" title="Sign Out">🚪</button>
+        </div>
+    </div>
+
+    <!-- Chat Messages -->
+    <div class="chat-body" id="chatBody"></div>
+
+    <!-- Typing Indicator -->
+    <div class="typing-indicator" id="typingIndicator">
+        <span></span><span></span><span></span>
+    </div>
+
+    <!-- Input -->
+    <div class="chat-footer">
+        <input type="text" id="userInput" placeholder="Type your question here..." autofocus>
+        <button onclick="sendMessage()">▶</button>
+    </div>
+</div>
+
+<!-- Custom Context Menu -->
+<div class="context-menu" id="contextMenu">
+    <div class="menu-item" onclick="editMessage()">
+        <span class="icon">✏️</span> Edit
+    </div>
+    <div class="menu-item delete" onclick="deleteMessage()">
+        <span class="icon">🗑️</span> Delete
+    </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal-overlay" id="historyModal">
+    <div class="modal-box">
+        <h2>📋 Login History</h2>
+        <p class="subtitle">Recent users who signed in</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody id="historyBody">
+                <tr><td colspan="3" style="text-align:center;">Loading...</td></tr>
+            </tbody>
+        </table>
+        <button class="modal-close" onclick="closeHistory()">Close</button>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // LOGIN CHECK - Redirect if not logged in
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', function() {
+        const user = localStorage.getItem('fireSafetyUser');
+        if (!user) {
+            window.location.href = 'login.html';
+        }
+    });
+
+    // ==========================================
+    // SIGN OUT
+    // ==========================================
+    function signOut() {
+        if (confirm('Are you sure you want to sign out?')) {
+            localStorage.removeItem('fireSafetyUser');
+            window.location.href = 'login.html';
+        }
+    }
+
+    // ==========================================
+    // SHOW LOGIN HISTORY
+    // ==========================================
+    function showHistory() {
+        const overlay = document.getElementById('historyModal');
+        const tbody = document.getElementById('historyBody');
+        
+        overlay.classList.add('show');
+        
+        fetch('get_history.php')
+            .then(response => response.json())
+            .then(data => {
+                tbody.innerHTML = '';
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:20px;">No login history yet</td></tr>';
+                } else {
+                    data.forEach(row => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><b>${row.name}</b></td>
+                            <td>${row.phone}</td>
+                            <td>${row.login_time}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            })
+            .catch(error => {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:20px;">Error loading history</td></tr>';
+            });
+    }
+
+    function closeHistory() {
+        document.getElementById('historyModal').classList.remove('show');
+    }
+
+    // ==========================================
+    // CHATBOT CODE
+    // ==========================================
+    const chatBody = document.getElementById('chatBody');
+    const userInput = document.getElementById('userInput');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const contextMenu = document.getElementById('contextMenu');
+
+    let selectedMessageDiv = null;
+    let editModeActive = false;
+
+    // Welcome message on load
+    window.onload = function() {
+        chatBody.innerHTML = '';
+        
+        // Get user name
+        const userData = localStorage.getItem('fireSafetyUser');
+        let userName = 'User';
+        if (userData) {
+            const user = JSON.parse(userData);
+            userName = user.name;
+        }
+        
+        const welcomeMsg = `🔥 *Welcome to Maharashtra Fire Safety Awareness Bot*\n\nHello *${userName}*!\n\nThis chatbot helps you understand the Maharashtra Fire Prevention and Life Safety Measures (Amendment) Rules, 2025 — notified on 12th June 2025.\n\n📋 *Main Menu:*\n\n1️⃣ About the Amendment\n2️⃣ Newly Added Rules\n3️⃣ Mandatory Compliance\n4️⃣ ACMS & IoT\n5️⃣ Building Owner Responsibilities\n6️⃣ Fire & Life Safety Auditor\n7️⃣ SOPs\n8️⃣ Citizen Awareness\n9️⃣ Department Information\n\n📌 Type a number to explore a category, or ask any question directly.\n💡 Type *menu* anytime to return here.`;
+        addMessage('bot', welcomeMsg);
+        chatBody.scrollTop = chatBody.scrollHeight;
+    };
+
+    function addMessage(sender, text, isEdited = false) {
+        const div = document.createElement('div');
+        div.className = 'message ' + sender;
+        if (isEdited) div.classList.add('edited');
+        div.dataset.originalText = text;
+
+        const editedTag = document.createElement('span');
+        editedTag.className = 'edited-tag';
+        editedTag.textContent = 'edited ';
+
+        const msgText = document.createElement('span');
+        msgText.className = 'msg-text';
+
+        let formatted = text.replace(/\*(.*?)\*/g, '<b>$1</b>');
+        formatted = formatted.replace(/\n/g, '<br>');
+        msgText.innerHTML = formatted;
+
+        const editInput = document.createElement('input');
+        editInput.type = 'text';
+        editInput.className = 'edit-input';
+        editInput.value = text.replace(/\*/g, '');
+
+        const editActions = document.createElement('div');
+        editActions.className = 'edit-actions';
+        editActions.innerHTML = `
+            <button class="save-btn" onclick="saveEdit(event)">✓ Save</button>
+            <button class="cancel-btn" onclick="cancelEdit(event)">✗ Cancel</button>
+        `;
+
+        const time = document.createElement('span');
+        time.className = 'time';
+        const now = new Date();
+        time.textContent = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+
+        div.appendChild(editedTag);
+        div.appendChild(msgText);
+        div.appendChild(editInput);
+        div.appendChild(editActions);
+        div.appendChild(time);
+
+        if (sender === 'user') {
+            div.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                if (editModeActive) return;
+                selectedMessageDiv = div;
+                showContextMenu(e.clientX, e.clientY);
+            });
+
+            let longPressTimer;
+            div.addEventListener('touchstart', function(e) {
+                longPressTimer = setTimeout(() => {
+                    if (editModeActive) return;
+                    selectedMessageDiv = div;
+                    const touch = e.touches[0];
+                    showContextMenu(touch.clientX, touch.clientY);
+                }, 600);
+            });
+            div.addEventListener('touchend', () => clearTimeout(longPressTimer));
+            div.addEventListener('touchmove', () => clearTimeout(longPressTimer));
+        }
+
+        chatBody.appendChild(div);
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function showContextMenu(x, y) {
+        contextMenu.style.display = 'block';
+        let menuX = x;
+        let menuY = y;
+        const menuWidth = 160;
+        const menuHeight = 96;
+        if (x + menuWidth > window.innerWidth) menuX = x - menuWidth;
+        if (y + menuHeight > window.innerHeight) menuY = y - menuHeight;
+        contextMenu.style.left = menuX + 'px';
+        contextMenu.style.top = menuY + 'px';
+    }
+
+    function hideContextMenu() {
+        contextMenu.style.display = 'none';
+    }
+
+    document.addEventListener('click', function(e) {
+        if (!contextMenu.contains(e.target)) hideContextMenu();
+    });
+
+    chatBody.addEventListener('scroll', hideContextMenu);
+
+    function deleteMessage() {
+        if (selectedMessageDiv) {
+            const nextMsg = selectedMessageDiv.nextElementSibling;
+            if (nextMsg && nextMsg.classList.contains('bot')) {
+                nextMsg.style.animation = 'fadeOut 0.3s ease forwards';
+                nextMsg.addEventListener('animationend', function() {
+                    nextMsg.remove();
+                });
+            }
+            selectedMessageDiv.style.animation = 'fadeOut 0.3s ease forwards';
+            selectedMessageDiv.addEventListener('animationend', function() {
+                selectedMessageDiv.remove();
+                selectedMessageDiv = null;
+            });
+        }
+        hideContextMenu();
+    }
+
+    function editMessage() {
+        if (selectedMessageDiv) {
+            editModeActive = true;
+            selectedMessageDiv.classList.add('editing');
+            const editInput = selectedMessageDiv.querySelector('.edit-input');
+            editInput.focus();
+            editInput.setSelectionRange(editInput.value.length, editInput.value.length);
+        }
+        hideContextMenu();
+    }
+
+    function saveEdit(event) {
+        event.stopPropagation();
+        if (!selectedMessageDiv) return;
+
+        const editInput = selectedMessageDiv.querySelector('.edit-input');
+        const msgText = selectedMessageDiv.querySelector('.msg-text');
+        const newText = editInput.value.trim();
+
+        if (newText === '') {
+            const nextMsg = selectedMessageDiv.nextElementSibling;
+            if (nextMsg && nextMsg.classList.contains('bot')) nextMsg.remove();
+            selectedMessageDiv.style.animation = 'fadeOut 0.2s ease forwards';
+            selectedMessageDiv.addEventListener('animationend', function() {
+                selectedMessageDiv.remove();
+                selectedMessageDiv = null;
+            });
+            editModeActive = false;
+            return;
+        }
+
+        let formatted = newText.replace(/\*(.*?)\*/g, '<b>$1</b>');
+        formatted = formatted.replace(/\n/g, '<br>');
+        msgText.innerHTML = formatted;
+
+        selectedMessageDiv.classList.add('edited');
+        selectedMessageDiv.classList.remove('editing');
+        selectedMessageDiv.dataset.originalText = newText;
+        editModeActive = false;
+
+        const timeSpan = selectedMessageDiv.querySelector('.time');
+        const now = new Date();
+        timeSpan.textContent = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+
+        const nextMsg = selectedMessageDiv.nextElementSibling;
+        if (nextMsg && nextMsg.classList.contains('bot')) nextMsg.remove();
+
+        showTyping();
+        fetch('chat.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'message=' + encodeURIComponent(newText) + '&sender=local_user'
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideTyping();
+            if (data.reply) {
+                addMessage('bot', data.reply);
+            } else {
+                addMessage('bot', "Sorry, I didn't understand. Type *menu* to see options.");
+            }
+        })
+        .catch(error => {
+            hideTyping();
+            addMessage('bot', "⚠️ Error connecting to server.");
+            console.error('Error:', error);
+        });
+
+        selectedMessageDiv = null;
+    }
+
+    function cancelEdit(event) {
+        event.stopPropagation();
+        if (selectedMessageDiv) {
+            selectedMessageDiv.classList.remove('editing');
+            const editInput = selectedMessageDiv.querySelector('.edit-input');
+            editInput.value = selectedMessageDiv.dataset.originalText.replace(/\*/g, '');
+        }
+        editModeActive = false;
+    }
+
+    function showTyping() {
+        typingIndicator.style.display = 'block';
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function hideTyping() {
+        typingIndicator.style.display = 'none';
+    }
+
+    function sendMessage() {
+        const message = userInput.value.trim();
+        if (message === '') return;
+
+        addMessage('user', message);
+        userInput.value = '';
+        showTyping();
+
+        fetch('chat.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'message=' + encodeURIComponent(message) + '&sender=local_user'
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideTyping();
+            if (data.reply) {
+                addMessage('bot', data.reply);
+            } else {
+                addMessage('bot', "Sorry, I didn't understand. Type *menu* to see options.");
+            }
+        })
+        .catch(error => {
+            hideTyping();
+            addMessage('bot', "⚠️ Error connecting to server. Make sure PHP is running on localhost:8000");
+            console.error('Error:', error);
+        });
+    }
+
+    userInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && !editModeActive) sendMessage();
+    });
+
+    chatBody.addEventListener('click', function(e) {
+        if (!e.target.closest('.message.user') && !editModeActive) {
+            userInput.focus();
+        }
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && editModeActive) {
+            cancelEdit(e);
+        }
+    });
+
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeOut {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(0.8); }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+
+</body>
+</html>
